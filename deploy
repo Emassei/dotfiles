@@ -247,6 +247,12 @@ setup_symlinks() {
     [[ -e "$HOME/.config/flameshot/flameshot.ini" ]] || cp "$DOTFILES/apps/flameshot/flameshot.ini" "$HOME/.config/flameshot/flameshot.ini"
     create_symlink "$DOTFILES/apps/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
     create_symlink "$DOTFILES/apps/greenclip/greenclip.toml" "$HOME/.config/greenclip.toml"
+    # My own harness-agnostic skills (dotfiles/skills/*) -> ~/.agents/skills (pi etc.) and ~/.claude/skills.
+    mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
+    for _s in "$DOTFILES"/skills/*/; do
+        create_symlink "${_s%/}" "$HOME/.agents/skills/$(basename "$_s")"
+        create_symlink "${_s%/}" "$HOME/.claude/skills/$(basename "$_s")"
+    done
     create_symlink "$DOTFILES/apps/autorandr" "$HOME/.config/autorandr"
     mkdir -p "$HOME/.config/pulse" && create_symlink "$DOTFILES/apps/pulse/default.pa" "$HOME/.config/pulse/default.pa"
     create_symlink "$DOTFILES/restic/excludes" "$HOME/.config/restic/excludes"
