@@ -10,7 +10,12 @@ extern=$(xrandr -q | grep -oP '^(?!eDP)\S+(?= connected)' | head -1)
 lid=$(grep -oP 'open|closed' /proc/acpi/button/lid/*/state 2>/dev/null)
 
 if [ -z "$extern" ]; then
-    exec xrandr --output eDP-1 --auto --primary        # mobile: panel only
+    # mobile: panel only. Explicitly switch off every output that is no longer
+    # connected (a dock unplug leaves it as a phantom screen) and put the panel
+    # back at 0x0, otherwise dwm and the cursor stay on the vanished monitor.
+    offs=$(xrandr -q | awk '$1 != "eDP-1" && $2 == "disconnected" {printf "--output %s --off ", $1}')
+    # shellcheck disable=SC2086
+    exec xrandr $offs --output eDP-1 --auto --primary --pos 0x0
 elif [ "$lid" = "open" ]; then
     exec xrandr --output "$extern" --auto --primary --pos 0x0 \
                 --output eDP-1 --auto --right-of "$extern"
